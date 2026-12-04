@@ -6,7 +6,8 @@
 
 import { TICK_S } from "../clock/index.js";
 import { stepAir } from "../physics/aircraft.js";
-import { stepGround } from "../physics/ground.js";
+import { buildRouteGeometry, stepGround } from "../physics/ground.js";
+import { routeCandidates } from "../ground/routing.js";
 import type { AircraftKinematics, AirTargets } from "../physics/aircraft.js";
 import { landingGuidance } from "./landing.js";
 import type { RouteGeometry } from "../physics/ground.js";
@@ -204,6 +205,20 @@ function advancePhases(e: Entity, w: WorldState, occupancy: Map<string, string |
       return e;
     }
     case "TAXI_IN": {
+      const isRunwayRollout = e.groundRoute?.[0]?.endsWith(":THLD");
+      if (isRunwayRollout) {
+        // rollout finished? build a real taxi route from the runway exit to a stand
+        if (e.ground.pathDistanceM >= total - 0.5 && e.ground.speedMs <= 1e-6) {
+          const rwyId = e.groundRoute?.[0]?.split(":")[0];
+          const route = arrivalTaxiRoute(w, e, rwyId ?? "");
+          if (route) {
+            return { ...e, groundRoute: route.nodes, groundGeom: route.geom, ground: { pathDistanceM: 0, speedMs: 0, headingDeg: e.ground.headingDeg } };
+          }
+          events.push({ kind: "PARKED", entityId: e.id }); // no stand available: hold on runway end (MVP fallback)
+          return { ...e, phase: "PARKED" };
+        }
+        return e;
+      }
       if (e.ground.pathDistanceM >= total - 0.5 && e.ground.speedMs <= 1e-6) {
         events.push({ kind: "PARKED", entityId: e.id });
         return { ...e, phase: "PARKED" };
@@ -228,6 +243,46 @@ function checkTouchdown(e: Entity, air: AircraftKinematics, w: WorldState): stri
   const dA = Math.hypot(air.eastingM - rwy.endA.eastingM, air.northingM - rwy.endA.northingM);
   const dB = Math.hypot(air.eastingM - rwy.endB.eastingM, air.northingM - rwy.endB.northingM);
   return dA + dB <= rwy.lengthM + 100 ? rwy.id : null;
+}
+
+/** find a stand not occupied by another parked/present entity */
+function freeStand(w: WorldState): string | null {
+  const used = new Set<string>();
+  for (const ent of w.entities.values()) {
+    if (ent.kind === "departure" && ent.standId && ent.phase !== "GONE") used.add(ent.standId);
+    if (ent.phase === "PARKED" && ent.groundRoute?.length) used.add(ent.groundRoute[0] ?? "");
+  }
+  for (const st of w.airport.data.stands) {
+    if (!used.has(st.id)) return st.id;
+  }
+  return null;
+}
+
+function arrivalTaxiRoute(w: WorldState, e: Entity, rwyId: string): { nodes: string[]; geom: RouteGeometry } | null {
+  const ap = w.airport;
+  const standId = freeStand(w);
+  if (!standId) return null;
+  // nearest runway-exit node to our position on the rollout route end
+  const pos = e.groundGeom?.points[e.groundGeom.points.length - 1];
+  if (!pos) return null;
+  const exits = ap.data.nodes.filter((n) => n.type === "runway-exit");
+  let bestExit: (typeof exits)[number] | undefined;
+  let bestD = Infinity;
+  for (const x of exits) {
+    const d = Math.hypot(x.eastingM - pos.eastingM, x.northingM - pos.northingM);
+    if (d < bestD) {
+      bestD = d;
+      bestExit = x;
+    }
+  }
+  if (!bestExit) return null;
+  rwyId;
+  const cands = routeCandidates(ap, bestExit.id, standId, {});
+  const route = cands[0];
+  if (!route) return null;
+  const nodePos = new Map(ap.data.nodes.map((n) => [n.id, { eastingM: n.eastingM, northingM: n.northingM }]));
+  const limits = route.edges.map((eid) => (ap.edgeById.get(eid)?.speedLimitKt ?? 15) * 0.514444);
+  return { nodes: [...route.nodes], geom: buildRouteGeometry(nodePos, route.nodes, limits) };
 }
 
 function runwayForEntry(w: WorldState, entryNodeId: string): string | null {

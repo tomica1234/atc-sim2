@@ -48,6 +48,27 @@ describe("arrival landing flow (FLIGHT_MODEL F5/F6)", () => {
     }
   });
 
+  it("full arrival flow: land -> rollout -> taxi to a stand -> PARKED (ROADMAP P3 gate)", () => {
+    let w = newWorld(ap);
+    const r = spawnArrival(w, { iafId: "NISHI", typeIndex: 0, inboundHeadingDeg: 90, altitudeM: 1200, speedMs: 90 }, scenarioRng(5));
+    const ent = { ...r.entity, air: { ...r.entity.air!, eastingM: 0, northingM: -6000, altitudeM: 12.2 + 7200 * Math.tan((3 * Math.PI) / 180), headingDeg: 0 } };
+    const m = new Map(r.world.entities);
+    m.set(ent.id, ent);
+    w = { ...r.world, entities: m };
+    let parkedAt = -1;
+    for (let t = 0; t < 60_000 && parkedAt < 0; t++) {
+      const sr = runHeadless({ airport: ap, initial: w, durationS: 0.5 });
+      w = sr.world;
+      if (sr.events.some((e) => e.kind === "PARKED")) parkedAt = t;
+    }
+    expect(parkedAt).toBeGreaterThan(0);
+    const a = w.entities.get(r.entity.id);
+    expect(a?.phase).toBe("PARKED");
+    // taxi route must end at a real stand node
+    const lastNode = a?.groundRoute?.[a.groundRoute.length - 1];
+    expect(ap.nodeById.get(lastNode ?? "")?.type).toBe("stand");
+  });
+
   it("no uncommanded go-around: arrival stays on profile without clearances (T-FM boundary later)", () => {
     let w = newWorld(ap);
     const r = spawnArrival(w, { iafId: "NISHI", typeIndex: 0, inboundHeadingDeg: 90, altitudeM: 1200, speedMs: 90 }, scenarioRng(5));
