@@ -24,6 +24,8 @@ const SPEED_SCALE = 1000;
 
 export interface Clock {
   readonly simTimeMs: SimTimeMs;
+  /** deterministic tick counter (integer number of executed ticks) */
+  readonly ticks: number;
   /** Consume real seconds at the current speed factor; returns ticks executed. */
   advance(realSeconds: number): number;
   setSpeed(factor: number): void;
@@ -39,9 +41,14 @@ export function createClock(speedFactor = 3): Clock {
   let speedX1000 = Math.round(speedFactor * SPEED_SCALE);
   let droppedMs = 0;
 
+  let ticksExecuted = 0;
+
   const clock: Clock = {
     get simTimeMs() {
       return simTimeMs;
+    },
+    get ticks() {
+      return ticksExecuted;
     },
     get droppedMs() {
       return droppedMs;
@@ -79,6 +86,7 @@ export function createClock(speedFactor = 3): Clock {
         accMs -= batch * TICK_MS;
         for (let i = 0; i < batch; i++) {
           simTimeMs = (simTimeMs + TICK_MS) as SimTimeMs;
+          ticksExecuted += 1;
         }
         executed += batch;
         ticks -= batch;
