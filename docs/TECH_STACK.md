@@ -22,6 +22,12 @@
 
 **バージョン方針**: コンパイラは typescript@7.x（Go ネイティブ、10x 高速）。ただし typescript-eslint など programmatic API 依存ツールが未対応の可能性がある（RESEARCH R4.5 ⚠）。**実務フォールバック**: lint が TS7 非対応なら `typescript@6` を devDependencies に固定し、tsc は 7 を使う二重構成を許容する。採用時に CI で検証して記録する。
 
+> **適用済み（Phase 1, 2026-12）**: 実測で typescript-eslint が TS 7.0 非対応（issue #10940）。上記フォールバックをそのまま実施した。
+> - ルート devDependencies: `typescript@^6.0.3`（tsc と typescript-eslint の共有解決版）
+> - 高速型チェック: `@typescript/native-preview@7.0.0-dev.*`（バイナリ名 `tsgo`）を `pnpm run typecheck` として全 gate に使用
+> - 効果: ESLint strictTypeChecked は TS6 パーサで動作、`tsgo` は TS7 コードパスで検査。両方 CI/ローカルで緑。
+> - typescript-eslint の TS7 サポートが出たら `typescript@7` へ単一化して `tsgo` を外す（T12 再評価トリガー）。
+
 ## T2. UI フレームワーク: React — 採用（ユーザー決定）
 
 | 候補 | 判定 | 理由 |
