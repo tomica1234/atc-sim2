@@ -73,9 +73,13 @@ export function stepAir(
   let altReached = true;
   if (targets.glideslope) {
     const gs = targets.glideslope;
+    // along-course distance to the threshold (see landing.ts): use projected
+    // distance so lateral offsets don't inflate the slope target. The caller
+    // supplies glideslope only when aligned, so assume axis-aligned by sign of offset.
     const dE = kin.eastingM - gs.thresholdEastingM;
     const dN = kin.northingM - gs.thresholdNorthingM;
-    const distM = Math.hypot(dE, dN);
+    const alongSigned = -(dE * Math.sin(degToRad(kin.headingDeg)) + dN * Math.cos(degToRad(kin.headingDeg)));
+    const distM = Math.max(0, alongSigned);
     const targetAlt = gs.thresholdAltitudeM + distM * Math.tan(degToRad(gs.angleDeg));
     const err = targetAlt - kin.altitudeM;
     // GS tracking: follow the slope rather than free-roc steps (small deviations ok)

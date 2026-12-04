@@ -8,6 +8,7 @@ import { TICK_S } from "../clock/index.js";
 import { stepAir } from "../physics/aircraft.js";
 import { stepGround } from "../physics/ground.js";
 import type { AircraftKinematics, AirTargets } from "../physics/aircraft.js";
+import { landingGuidance } from "./landing.js";
 import type { RouteGeometry } from "../physics/ground.js";
 import type { Entity, WorldState } from "./world.js";
 
@@ -49,17 +50,51 @@ export function stepWorld(w: WorldState): StepResult {
     if (e.phase === "AIRBORNE" || e.phase === "ARRIVING_LANDING" || e.phase === "TAKEOFF_ROLL") {
       const air = e.air ?? groundToAir(e);
       if (air) {
-        const targets = guidanceTargets(e, w);
+        let targets = guidanceTargets(e, w);
         // departures follow a departure procedure once airborne (altitude protection)
         if (e.kind === "departure" && e.phase === "AIRBORNE" && targets.altitudeM === undefined && targets.glideslope === undefined) {
           targets.altitudeM = 1500; // initial climb target until clearance overrides (SID wiring later)
         }
+        // arrivals: automatic final-approach guidance (FLIGHT_MODEL F5)
+        if (e.kind === "arrival" && e.phase === "ARRIVING_LANDING") {
+          targets = landingGuidance(e, w.airport).targets;
+        }
         const r = stepAir(air, targets, e.perf, TICK_S);
         // re-attach with kind narrowing so arrival's non-null `air` stays satisfied
-        if (e.kind === "arrival") {
-          e = { ...e, air: r.kin };
+        let nextAir = r.kin;
+        // touchdown detection for arrivals (F6): at/above-threshold altitude reached while past capture
+        if (e.kind === "arrival" && e.phase === "ARRIVING_LANDING") {
+          const landed = checkTouchdown(e, nextAir, w);
+          if (landed) {
+            events.push({ kind: "LANDED", entityId: id, runwayId: landed });
+            const rwyData = w.airport.data.runways.find((rr) => rr.id === landed);
+            const bearings = w.airport.runwayTrueBearings.get(landed);
+            if (rwyData && bearings) {
+              // freeze a ground route along the runway: threshold -> far end, then stop (exit wiring in Phase 3)
+              const dA = Math.hypot(nextAir.eastingM - rwyData.endA.eastingM, nextAir.northingM - rwyData.endA.northingM);
+              const dB = Math.hypot(nextAir.eastingM - rwyData.endB.eastingM, nextAir.northingM - rwyData.endB.northingM);
+              const startEnd = dA <= dB ? rwyData.endA : rwyData.endB;
+              const endEnd = dA <= dB ? rwyData.endB : rwyData.endA;
+              const geom: RouteGeometry = {
+                cumM: [0, rwyData.lengthM],
+                points: [{ eastingM: startEnd.eastingM, northingM: startEnd.northingM }, { eastingM: endEnd.eastingM, northingM: endEnd.northingM }],
+                segSpeedLimitMs: [30 * 0.514444], // landing rollout limit (game-simplified)
+              };
+              nextAir = { ...nextAir, altitudeM: 0, vsMs: 0, headingDeg: dA <= dB ? bearings.endAtoB : bearings.endBtoA };
+              e = {
+                ...e,
+                phase: "TAXI_IN",
+                air: null,
+                ground: { pathDistanceM: 0, speedMs: nextAir.speedMs, headingDeg: nextAir.headingDeg },
+                groundGeom: geom,
+                groundRoute: [rwyData.id + ":THLD", rwyData.id + ":END"],
+              }
+            }
+          } else {
+            e = { ...e, air: nextAir };
+          }
         } else {
-          e = { ...e, air: r.kin };
+          e = { ...e, air: nextAir };
         }
       }
     }
@@ -178,6 +213,21 @@ function advancePhases(e: Entity, w: WorldState, occupancy: Map<string, string |
     default:
       return e;
   }
+}
+
+/** arrival is at/under threshold height near a runway end => landed there */
+function checkTouchdown(e: Entity, air: AircraftKinematics, w: WorldState): string | null {
+  if (e.kind !== "arrival" || !e.assignedRunwayId) return null;
+  const rwy = w.airport.data.runways.find((r) => r.id === e.assignedRunwayId);
+  if (!rwy) return null;
+  if (air.altitudeM > rwy.thresholdCrossingHeightM + 1) return null;
+  for (const end of [rwy.endA, rwy.endB]) {
+    if (Math.hypot(air.eastingM - end.eastingM, air.northingM - end.northingM) <= 800) return rwy.id;
+  }
+  // also allow anywhere along the runway strip once at ground level
+  const dA = Math.hypot(air.eastingM - rwy.endA.eastingM, air.northingM - rwy.endA.northingM);
+  const dB = Math.hypot(air.eastingM - rwy.endB.eastingM, air.northingM - rwy.endB.northingM);
+  return dA + dB <= rwy.lengthM + 100 ? rwy.id : null;
 }
 
 function runwayForEntry(w: WorldState, entryNodeId: string): string | null {

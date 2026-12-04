@@ -48,7 +48,8 @@ export interface DepartureEntity extends EntityBase {
 
 export interface ArrivalEntity extends EntityBase {
   readonly kind: "arrival";
-  air: AircraftKinematics; // arrivals are always airborne until landing rollout
+  // airborne until touchdown; after LANDING the entity transitions to ground rollout
+  // (we keep `air` nullable like the base and assert non-null while in air phases)
   clearance: Clearance;
   assignedRunwayId: string | null;
 }
