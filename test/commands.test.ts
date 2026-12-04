@@ -73,6 +73,10 @@ describe("ATC commands (ATC_COMMAND_SPEC)", () => {
     w = arr.world;
     const res = cmdLand(w, { aircraftId: arr.entity.id, runwayId: "RWY-MAIN" });
     expect(res.ok).toBe(true);
-    if (res.ok) expect(res.world.entities.get(arr.entity.id)?.assignedRunwayId).toBe("RWY-MAIN");
+    if (res.ok) {
+      const e = res.world.entities.get(arr.entity.id);
+      expect(e?.kind).toBe("arrival");
+      if (e?.kind === "arrival") expect(e.assignedRunwayId).toBe("RWY-MAIN");
+    }
   });
 });
