@@ -30,7 +30,7 @@ describe("ground kinematics (F9/G2)", () => {
     if (abLimit === undefined) throw new Error("fixture missing AB limit");
     let k = { ...start, speedMs: abLimit }; // cruising at the AB leg limit
     let prevDist = 0;
-    let prevSpeed = Number.NaN; // set on first iteration before use
+    const prevSpeed = Number.NaN; // set on first iteration before use
     for (let i = 0; i < 2000; i++) {
       const vBefore = k.speedMs;
       const r = stepGround(k, route, { maxSpeedMs: 30, stopDistanceM: 500 - k.pathDistanceM, aheadGapM: Infinity }, 0.1);
