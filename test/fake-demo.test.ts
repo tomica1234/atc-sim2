@@ -55,7 +55,8 @@ describe("FAKE-DEMO airport data (AIRPORT_DATA_SPEC D6)", () => {
     // our loader check: designatorEndB bearing == endA->endB heading (0deg). So landing "toward 36" approaches from the south flying north.
     // FAF at northing 9260 (north of center) => it is beyond endB(1200)... distance to threshold = 9260-1200=8060m; GS alt at FAF:
     const distToFaf = Math.abs(faf.northingM - rwy.endB.northingM);
-    const gsAlt = rwy.thresholdCrossingHeightM! + distToFaf * Math.tan((rwy.glideslopeAngleDeg * Math.PI) / 180);
+    const tch = rwy.thresholdCrossingHeightM ?? 15;
+    const gsAlt = tch + distToFaf * Math.tan((rwy.glideslopeAngleDeg * Math.PI) / 180);
     expect(distToFaf).toBeGreaterThan(5000); // typical FAF ~4-5 NM
     expect(distToFaf).toBeLessThan(12_000);
     expect(gsAlt).toBeGreaterThan(300); // ~260 ft at 4.3NM
