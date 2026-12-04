@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "icao": "FAKE",
+  "iata": "FDM",
+  "name": { "ja": "フェイク空港", "en": "Fake Demo Airport" },
+  "referencePoint": { "latDeg": 34.786, "lonDeg": 135.439 },
+  "elevationM": 12,
+  "magneticDeclinationDeg": 0,
+  "callsigns": { "tower": "Fake Tower", "ground": "Fake Ground", "approach": "Fake Approach" },
+  "runways": [
+    {
+      "id": "RWY-MAIN",
+      "designatorEndA": "18",
+      "designatorEndB": "36",
+      "endA": { "eastingM": 0, "northingM": -1200 },
+      "endB": { "eastingM": 0, "northingM": 1200 },
+      "lengthM": 2400,
+      "widthM": 45,
+      "glideslopeAngleDeg": 3.0,
+      "thresholdCrossingHeightM": 15,
+      "decisionHeightFtAgl": 200,
+      "goAroundDecisionDistM": 1000,
+      "missedClimbAltitudeFtMsl": 3000,
+      "firstTurnDistanceM": 1852,
+      "initialTurnAltitudeFtAgl": 400,
+      "ils": { "locFreqKhz": 110.3, "gsFreqMhz": 334.0 }
+    }
+  ],
+  "nodes": [
+    { "id": "STAND-01", "type": "stand", "eastingM": -260, "northingM": -700 },
+    { "id": "STAND-02", "type": "stand", "eastingM": -260, "northingM": -500 },
+    { "id": "STAND-03", "type": "stand", "eastingM": -260, "northingM": -300 },
+    { "id": "APRON-J1", "type": "junction", "eastingM": -150, "northingM": -700 },
+    { "id": "APRON-J2", "type": "junction", "eastingM": -150, "northingM": -300 },
+    { "id": "TWY-A1", "type": "junction", "eastingM": -150, "northingM": 400 },
+    { "id": "HS-36", "type": "hold-short", "eastingM": -25, "northingM": 1140, "holdShortOfRunway": "RWY-MAIN" },
+    { "id": "RE-36", "type": "runway-entry", "eastingM": 0, "northingM": 1200, "holdShortOfRunway": "RWY-MAIN" },
+    { "id": "TWY-A2", "type": "junction", "eastingM": -150, "northingM": -1000 },
+    { "id": "HS-18", "type": "hold-short", "eastingM": -25, "northingM": -1140, "holdShortOfRunway": "RWY-MAIN" },
+    { "id": "RE-18", "type": "runway-entry", "eastingM": 0, "northingM": -1200, "holdShortOfRunway": "RWY-MAIN" },
+    { "id": "EX-36N", "type": "runway-exit", "eastingM": -150, "northingM": 900 },
+    { "id": "EX-36S", "type": "runway-exit", "eastingM": -150, "northingM": -200 }
+  ],
+  "edges": [
+    { "id": "E-S1J1", "from": "STAND-01", "to": "APRON-J1", "name": "APRON", "widthM": 25, "speedLimitKt": 15 },
+    { "id": "E-S2J1", "from": "STAND-02", "to": "APRON-J1", "name": "APRON", "widthM": 25, "speedLimitKt": 15 },
+    { "id": "E-S3J2", "from": "STAND-03", "to": "APRON-J2", "name": "APRON", "widthM": 25, "speedLimitKt": 15 },
+    { "id": "E-J1J2", "from": "APRON-J1", "to": "APRON-J2", "name": "APRON", "widthM": 45, "speedLimitKt": 20 },
+    { "id": "E-J2A1", "from": "APRON-J2", "to": "TWY-A1", "name": "A", "widthM": 45, "speedLimitKt": 25 },
+    { "id": "E-A1HS36", "from": "TWY-A1", "to": "HS-36", "name": "A", "widthM": 45, "speedLimitKt": 20 },
+    { "id": "E-HS36RE36", "from": "HS-36", "to": "RE-36", "name": "A", "widthM": 45, "speedLimitKt": 15, "requiresCrossingOf": "RWY-MAIN" },
+    { "id": "E-J2A2", "from": "APRON-J2", "to": "TWY-A2", "name": "A", "widthM": 45, "speedLimitKt": 25 },
+    { "id": "E-A2HS18", "from": "TWY-A2", "to": "HS-18", "name": "A", "widthM": 45, "speedLimitKt": 20 },
+    { "id": "E-HS18RE18", "from": "HS-18", "to": "RE-18", "name": "A", "widthM": 45, "speedLimitKt": 15, "requiresCrossingOf": "RWY-MAIN" },
+    { "id": "E-EX36N-A1", "from": "EX-36N", "to": "TWY-A1", "name": "B", "widthM": 45, "speedLimitKt": 25 },
+    { "id": "E-EX36S-J2", "from": "EX-36S", "to": "APRON-J2", "name": "C", "widthM": 45, "speedLimitKt": 25 }
+  ],
+  "stands": [
+    { "id": "STAND-01", "name": "Ramp 1", "eastingM": -260, "northingM": -700, "headingDegTrue": 90, "maxSizeCode": "C" },
+    { "id": "STAND-02", "name": "Ramp 2", "eastingM": -260, "northingM": -500, "headingDegTrue": 90, "maxSizeCode": "C" },
+    { "id": "STAND-03", "name": "Ramp 3", "eastingM": -260, "northingM": -300, "headingDegTrue": 90, "maxSizeCode": "D" }
+  ],
+  "waypoints": [
+    { "id": "NISHI", "type": "IAF", "eastingM": -24000, "northingM": 6000 },
+    { "id": "HIGASHI", "type": "IAF", "eastingM": 24000, "northingM": -6000 },
+    { "id": "FAF-36", "type": "FAF", "eastingM": 0, "northingM": 9260 }
+  ],
+  "procedures": {
+    "sids": [
+      {
+        "id": "DEP-36-NORTH",
+        "runwayId": "RWY-MAIN",
+        "path": [
+          { "kind": "heading", "headingDegTrue": 360, "altitudeFtMsl": 2000 },
+          { "kind": "fix", "fixId": "NISHI", "speedKt": 210 }
+        ]
+      },
+      {
+        "id": "DEP-18-SOUTH",
+        "runwayId": "RWY-MAIN",
+        "path": [
+          { "kind": "heading", "headingDegTrue": 180, "altitudeFtMsl": 2000 },
+          { "kind": "fix", "fixId": "HIGASHI", "speedKt": 210 }
+        ]
+      }
+    ],
+    "stars": [
+      { "id": "STAR-NISHI-36", "runwayId": "RWY-MAIN", "path": [{ "kind": "fix", "fixId": "NISHI" }, { "kind": "fix", "fixId": "FAF-36" }] }
+    ]
+  },
+  "approaches": [
+    { "id": "ILS-36", "type": "ils", "runwayId": "RWY-MAIN", "iafId": "NISHI", "fafId": "FAF-36" },
+    { "id": "VIS-18", "type": "visual", "runwayId": "RWY-MAIN" }
+  ],
+  "runwayPatterns": [
+    { "id": "P-36", "runwaysInUse": ["RWY-MAIN"], "landingEndByRunway": { "RWY-MAIN": "36" } },
+    { "id": "P-18", "runwaysInUse": ["RWY-MAIN"], "landingEndByRunway": { "RWY-MAIN": "18" } }
+  ],
+  "defaultPattern": "P-36",
+  "airspace": {
+    "boundaryPolyM": [
+      { "eastingM": -25000, "northingM": -25000 },
+      { "eastingM": 25000, "northingM": -25000 },
+      { "eastingM": 25000, "northingM": 25000 },
+      { "eastingM": -25000, "northingM": 25000 }
+    ],
+    "floorFtMsl": 0,
+    "ceilingFtMsl": 15000
+  },
+  "source": {
+    "runways": "game-simplified",
+    "taxiway": "game-simplified",
+    "stands": "game-simplified",
+    "procedures": "game-simplified",
+    "airspace": "game-simplified"
+  }
+}
