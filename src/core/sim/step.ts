@@ -5,6 +5,7 @@
  */
 
 import { TICK_S } from "../clock/index.js";
+import { canEnterRunway } from "../safety/index.js";
 import { stepAir } from "../physics/aircraft.js";
 import { buildRouteGeometry, stepGround } from "../physics/ground.js";
 import { routeCandidates } from "../ground/routing.js";
@@ -169,7 +170,8 @@ function advancePhases(e: Entity, w: WorldState, occupancy: Map<string, string |
       if (atEnd && lastId && w.airport.nodeById.get(lastId)?.type === "runway-entry") {
         const rwy = runwayForEntry(w, lastId);
         if (!rwy) return e;
-        if (e.clearance.takeoffRunwayId === rwy && occupancy.get(rwy) === null) {
+        const trail = canEnterRunway(w, e, rwy, false); // SAFETY layer 1/2 gate (wake off until P7)
+        if (e.clearance.takeoffRunwayId === rwy && occupancy.get(rwy) === null && trail.ok) {
           occupancy.set(rwy, e.id);
           events.push({ kind: "TAKEOFF_ROLL_START", entityId: e.id, runwayId: rwy });
           const t: AirTargets = { ...e.targets };
