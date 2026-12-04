@@ -1,6 +1,6 @@
 # UI_WIREFRAMES — UI ワイヤフレーム比較（Phase 0）
 
-版: v0.1。§23 の基本レイアウトを前提に、2 案を ASCII で提示し、MVP 採用案を決める。解像度 1920×1080 基準（1280×720 では左パネル collapsible）。
+版: v0.2（レビュー承認反映）。§23 の基本レイアウトを前提に、2 案を ASCII で提示し、MVP 採用案を決める。解像度 1920×1080 基準（1280×720 では左パネル collapsible）。
 
 ---
 
@@ -59,7 +59,7 @@
 - warning 重要度: CAUTION amber / VIOLATION red border+icon / FATAL modal。animation は minimal（点滅は alert icon のみ、prefers-reduced-motion で停止）。
 - 拒否理由の表示: palette ボタン disabled + tooltip(RejectCode 日本語 map)。
 
-## 未決（Phase 5 前に解消）
+## 決定事項（2026-12-04 ユーザー承認済み）
 
-1. strip のソート既定（時刻順 vs 要求優先）。→ 既定: 要求優先 toggle。
-2. radar 側の高度表示フォーマット（ft / FL 境界）。→ 290 以下 ft、以上 FL（日本実務準拠）、レビュー確認要。
+1. strip の既定ソートは **要求優先**（トグルで時刻順に切替可）。
+2. radar 側の高度表示は **FL290 未満 ft・以上 FL**（日本実務準拠）。strip は一貫して ft + FL 併記表記。

@@ -1,6 +1,6 @@
 # ROADMAP — 開発ロードマップ（Phase 0 確定ドラフト）
 
-版: v0.1。§31 の下書きを、依存関係・リスク分析で改訂したもの。各 Phase に「目的/実装範囲/成果物/依存/リスク/テスト項目/完了条件/次へ進む条件」を定義する（§31 要求）。
+版: v0.2（レビュー承認反映）。§31 の下書きを、依存関係・リスク分析で改訂したもの。各 Phase に「目的/実装範囲/成果物/依存/リスク/テスト項目/完了条件/次へ進む条件」を定義する（§31 要求）。
 
 共通の完了条件: 該当テストが緑・docs 更新済み・main にデプロイ可能（Phase 5 以降は Pages 公開）。**各 Phase の中間でも動く状態を保つ**（feature flag で未完成機能を非表示可）。
 
@@ -45,8 +45,8 @@
 ## Phase 5 — MVP 完成（プレイアブル）
 
 - 目的: ブラウザで 1 ステージが完結するゲーム。
-- 範囲: Canvas 2D renderer（map + radar zoom）、React UI（strip/palette/radio log/上バー最小）、scenario 実行、scoring 最小、tutorial-gnd + mix-basic シナリオ、E2E B1–B8。
-- 完了条件: §30 の MVP 完了条件すべて + E2E 緑 + Pages デプロイ（dev 版）。
+- 範囲: Canvas 2D renderer（map + radar zoom）、React UI（strip/palette/radio log/上バー最小）、scenario 実行、scoring 最小、tutorial-gnd + mix-basic + **pattern-switch**（滑走路使用方向切替、REQUIREMENTS §16-2 ユーザー決定）の 3 シナリオ、E2E B1–B8。
+- 完了条件: §30 の MVP 完了条件すべて + pattern-switch シナリオ完走 + E2E 緑 + Pages デプロイ（dev 版）。
 
 ## Phase 6 — 実在空港（RJOO）
 

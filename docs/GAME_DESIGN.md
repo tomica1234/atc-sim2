@@ -1,6 +1,6 @@
 # GAME_DESIGN — ゲームデザイン（Phase 0）
 
-版: v0.1。前提: REQUIREMENTS.md の MVP 確定（GND+TWR+APP 統合卓、DEL/DEP 自動、架空単滑走路空港、5–10 機ステージ）。
+版: v0.2（レビュー承認反映）。前提: REQUIREMENTS.md の MVP 確定（GND+TWR+APP 統合卓、DEL/DEP 自動、架空単滑走路空港、5–10 機ステージ）。
 
 ---
 
@@ -106,8 +106,10 @@
 - 1 ステージ 15–30 分、pause/xN で学習時に巻き戻しなしで調整可能。
 - セーブ/ロードは MVP なし（Phase 8）。ステージは短時間で完結する設計を保証する（= 完了条件の交通量上限）。
 
-## G13. 未決事項
+## G13. 決定事項（2026-12-04 ユーザー承認済み）
 
-1. heading 指令の UI（ダイヤル vs 数値）→ ワイヤフレーム比較で決める。
-2. 「line up and wait」を MVP で使うか（単滑走路 mix では必要。ただし hold short と交互運用する順序設計が必要）。→ 使用すると仮置き。
-3. wake turbulence の有効化は Phase 7（MVP は無効、CAUTION 警告のみ実装）で確定してよいかレビュー待ち。
+1. heading 指令 UI: ダイヤル（30° step + fine ±5°）既定 + 数値直接入力併設。E2E で操作時間比較して微調整可。
+2. **line up and wait は MVP で使用する**（単滑走路 mix 運用の中核）。hold short との交互運用順序は RUNWAY_SPEC の計画層で担保。
+3. **wake turbulence 判定の有効化は Phase 7**。MVP は CAUTION 警告のみ表示、データ表のみ先行実装。
+4. （追加）滑走路使用パターン変更シナリオ（`pattern-switch`）を MVP シナリオに追加（REQUIREMENTS §16-2）。
+

@@ -1,6 +1,6 @@
 # RUNWAY_SPEC — 滑走路管理仕様（Phase 0）
 
-版: v0.1。原則（§13）: **物理占有・使用計画・管制許可の 3 層を分離**する。
+版: v0.2（レビュー承認反映）。原則（§13）: **物理占有・使用計画・管制許可の 3 層を分離**する。
 
 ---
 
@@ -42,4 +42,4 @@
 - T-RW-1: 3 層の不変条件 — plan にある機が physical occupied でない窓が存在してよい（計画と物理の分離の実証）、しかし landing clearance が physical conflict と矛盾したら validate が拒否。
 - T-RW-2: entering/line-up/takeoff roll の全相で occupied=true。
 - T-RW-3: 無許可離陸・着陸の invariant（scenario レベル）。
-- T-RW-4: 対向使用（opposite direction）は MVP では runwayPattern に 1 方向のみ → 不可を data で担保。
+- T-RW-4: 対向使用 — MVP の FAKE-DEMO は runwayPattern に 18/36 の両方向 pattern を持ち、**同一時刻に opposite direction 運用はしない**（pattern 切替は stage 内で単一 pattern、scenario data で担保）。同時対向運用（LAHSO 級）は対象外。

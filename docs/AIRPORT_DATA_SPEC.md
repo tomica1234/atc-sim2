@@ -1,6 +1,6 @@
 # AIRPORT_DATA_SPEC — 空港データ仕様（Phase 0）
 
-版: v0.1。zod スキーマで実装、`version` と `source` を必須フィールドとする（RESEARCH R5）。MVP は架空空港 `FAKE-DEMO`、Phase 6 で `RJOO`。
+版: v0.2（レビュー承認反映）。zod スキーマで実装、`version` と `source` を必須フィールドとする（RESEARCH R5）。MVP は架空空港 `FAKE-DEMO`、Phase 6 で `RJOO`。
 
 ---
 
@@ -68,7 +68,7 @@
 
 ## D6. 架空空港 FAKE-DEMO の設計要件（MVP）
 
-- 単一滑走路 2,400m×45、両方向 designator（18/36）、ILS は 1 方向のみ + visual approach で反対方向も可（→ runwayPattern 変更シナリオの練習にもなるが MVP では 1 pattern）。
+- 単一滑走路 2,400m×45、両方向 designator（18/36）、ILS は 36 方向のみ。18 方向は visual approach procedure を定義し、**runwayPattern 切替シナリオで両方向運用を検証する**（REQUIREMENTS §16-2 ユーザー決定）。
 - タキシー: parallel taxiway A + 2 connects + rapid exit ×1、apron、stand 7（C code 6 + D code 1）、crossing を 1 箇所含むレイアウト（§11 の検証項目を全て踏める）。
 - 座標は game design 値（`source: inferred` 全面）。
 

@@ -1,6 +1,6 @@
 # REQUIREMENTS — 要求定義（Phase 0）
 
-版: v0.1（設計レビュー前ドラフト）
+版: v0.2（2026-12-04 設計レビュー承認反映。§16 は決定事項に変換、MVP に runwayPattern 切替を追加）
 入力: ユーザー提示の初期仕様書（§1–§33）。本書はそれを **受け・変更・却下** を明示した改訂である。
 表記: 【採用】= 仕様通り / 【改善提案】= 変更を推奨 / 【延期】= 対象外だが設計余地を残す / 【却下】= 行わない。
 
@@ -50,7 +50,7 @@
 
 ## 5. 空港とデータ【改善提案: MVP は架空空港】
 
-- MVP: **架空単一滑走路空港**（1 本滑走路・複数タキシー・複数スポット・横断あり）で全運用を検証【採用、§11 の方針どおり】。
+- MVP: **架空単一滑走路空港**（1 本滑走路・複数タキシー・複数スポット・横断あり）で全運用を検証【採用、§11 の方針どおり】。使用パターンは両方向 designator を持ち切替シナリオを含む（§16-2）。
 - Phase 6 で RJOO（伊丹）。実データは OurAirports/OSM/AIP を根拠に `source: "observed" | "inferred"` を必須フィールド化【改善提案】。
 - 空港データスキーマは AIRPORT_DATA_SPEC.md。将来の 3D 項目（建物高さ・照明）は optional スロットのみ確保。
 
@@ -100,7 +100,7 @@
 
 ユーザー §30 の完了条件をそのまま受け、以下を確定仕様とする:
 
-- 架空空港 1（単滑走路・複数タキシー・6–8 スポット）
+- 架空空港 1（単滑走路・複数タキシー・6–8 スポット、両方向 designator + pattern 切替対応）
 - 固定時刻表 5–10 機（mix）、管制卓 profile = GND+TWR+APP 統合、DEL/DEP 自動
 - 全離着陸経路: spot→pushback→taxi→hold short→line up→takeoff roll→SID→区域退出 / 区域進入→STAR→descent→approach clearance→final→landing clearance→touchdown→landing roll→runway exit→taxi→spot
 - 復行・滑走路占有判定・基本安全チェック（間隔/侵入/接触）
@@ -117,8 +117,9 @@
 - 全項目をそのまま採用し、それぞれに対応する回帰テストを TEST_PLAN に ID 付きで対応させる（例: 「frame rate で物理が変わる」→ test determinism property）。
 - バグ発見時の手順（再現条件→再現テスト→原因→設計修正→実装修正→回帰→docs 更新）を DEVELOPMENT_PROCESS.md に固定【改善提案: §31 の 7 手順をそのまま運用化】。
 
-## 16. 未決事項（レビューで潰す）
+## 16. 決定事項（2026-12-04 ユーザー承認済み）
 
-1. MVP の機体数: 3 クラス（小型/中型/大型）から開始し、10 types データは Phase 7 で拡張する方針で確定してよいか。
-2. 「滑走路使用パターンの変更」を MVP に含めるか（単一滑走路 1 方向運用のみが妥当と考える）。
-3. セーブ/ロードの最小形（resume 用スナップショット）を Phase 5 に含めるか、Phase 8 へ送るか。→ 提案: Phase 8（MVP のステージは 30 分以内で十分）。
+1. **機体性能モデル**: MVP は 3 クラス（小型/中型/大型）+ プロペラ機の計 4 型で開始。10 機種フルの展開は Phase 7。fleet JSON スキーマ自体は最初から全機種表現可能な設計（F11）。
+2. **滑走路使用パターン変更は MVP に含める**（ユーザー決定、当初提案の変更）。→ FAKE-DEMO は両方向 designator（18/36）を持ち、`runwayPattern` 切替シナリオを Phase 5 の `pattern-switch` シナリオとして追加。ILS が片方向のみの場合、逆方向は visual approach procedure で処理する（AIRPORT_DATA_SPEC D6、FLIGHT_MODEL の approach 分岐）。これにより §13 の runwayPattern・§19 の「使用滑走路変更」の設計余地も MVP 段階で検証される。
+3. **セーブ/ロードは Phase 8**。MVP のステージは 30 分以内で完結する。
+4. （追加確認済み）line up and wait は MVP で使用する。wake turbulence 判定の有効化は Phase 7（MVP は CAUTION 警告のみ）。ストリップ既定ソートは要求優先（トグルで時刻順）、高度表示は FL290 未満 ft・以上 FL。
