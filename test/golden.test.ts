@@ -32,7 +32,7 @@ function runScript(seed: number): string {
   }
   // also exercise the turn-rate selector and clock state
   samples.push(`rate=${maxRateForTurn(speed, 90, limits).toFixed(9)}`);
-  samples.push(`simTime=${clock.simTimeMs}`);
+  samples.push(`simTime=${String(clock.simTimeMs)}`);
   return samples.join(";");
 }
 
